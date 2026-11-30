@@ -28,6 +28,14 @@ struct TestApp: App {
           .tabItem {
             Label("Presentation", systemImage: "rectangle.stack")
           }
+        NavigatorProbeOuterExample()
+          .tabItem {
+            Label("Probe Outer", systemImage: "scope")
+          }
+        NavigatorProbeInnerExample()
+          .tabItem {
+            Label("Probe Inner", systemImage: "scope")
+          }
       }
     }
   }

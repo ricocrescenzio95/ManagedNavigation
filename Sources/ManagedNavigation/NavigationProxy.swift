@@ -684,7 +684,11 @@ public struct NavigatorsContainer {
   /// The navigator of the nearest ``ManagedPresentation``.
   public var nearestModal: Navigator? { nearest(.modal) }
 
+  /// Adds `navigator` as the nearest one, unless it is already registered: the same container
+  /// can register itself more than once (for example on its stack and on its root), and a
+  /// duplicate would shift every lookup by position.
   mutating func register(_ navigator: Navigator) {
+    guard !navigators.contains(where: { $0 === navigator }) else { return }
     navigators.append(navigator)
   }
 }

@@ -47,11 +47,19 @@ public struct ManagedNavigationStack<Root: View>: View {
 
   public var body: some View {
     NavigationStack(path: $manager._path) {
+      // Explicit on the root as well as on the stack below: the root is covered even if the
+      // stack's environment doesn't reach it. Registering twice is harmless, it's idempotent.
       root
         .environment(\.navigator, navigator)
         .transformEnvironment(\.navigators) { container in
           container.register(navigator)
         }
+    }
+    // Pushed destinations are presented by the stack, not under `root`: an environment set only
+    // on `root` never reaches them, and they'd see no navigator at all.
+    .environment(\.navigator, navigator)
+    .transformEnvironment(\.navigators) { container in
+      container.register(navigator)
     }
     .onChange(of: manager.path.map { AnyHashable($0) }, initial: true) {
       navigator.syncPath()

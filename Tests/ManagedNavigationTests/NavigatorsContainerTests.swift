@@ -70,6 +70,53 @@ struct NavigatorsContainerBasicsTests {
   }
 }
 
+// MARK: - Idempotent registration
+
+@Suite("NavigatorsContainer idempotent registration")
+struct NavigatorsContainerIdempotencyTests {
+  @Test("Registering the same navigator twice keeps a single entry")
+  func registerTwice() {
+    let stack = makeNavigator("stack", .stack)
+    let container = makeContainer([stack, stack])
+    #expect(container.count == 1)
+    #expect(ids(container.navigators) == ["stack"])
+    #expect(container.nearest === stack)
+    #expect(container.outermost === stack)
+  }
+
+  @Test("Registering again an ancestor doesn't move it or add it")
+  func registerAncestorAgain() {
+    let h = Hierarchy()
+    var container = h.container
+    container.register(h.a)
+    container.register(h.b)
+    #expect(ids(container.navigators) == ["root", "a", "sheet", "b"])
+    #expect(container.nearest === h.b)
+  }
+
+  @Test("Positional lookups aren't shifted by a repeated registration")
+  func positionalLookupsWithRepeatedRegistration() {
+    // A stack that registers itself on the stack and on its root, inside a sheet's stack.
+    let h = Hierarchy()
+    var container = NavigatorsContainer()
+    [h.root, h.a, h.a, h.sheet, h.b, h.b].forEach { container.register($0) }
+    #expect(container.count == 4)
+    #expect(container.ancestor(1, of: .stack) === h.a)
+    #expect(container.parent(of: h.b) === h.sheet)
+    #expect(container.parent(of: h.a) === h.root)
+    #expect(ids(container.navigators(of: .stack)) == ["a", "b"])
+  }
+
+  @Test("Distinct navigators sharing an id are both registered")
+  func sameIDDifferentNavigators() {
+    let outer = makeNavigator("same", .modal)
+    let inner = makeNavigator("same", .stack)
+    let container = makeContainer([outer, inner])
+    #expect(container.count == 2)
+    #expect(container["same"] === inner)
+  }
+}
+
 // MARK: - Lookup by id
 
 @Suite("NavigatorsContainer lookup by id")
