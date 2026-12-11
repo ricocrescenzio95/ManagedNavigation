@@ -550,6 +550,12 @@ extension Navigator {
   }
 }
 
+extension Navigator: Equatable {
+  public static func == (lhs: Navigator, rhs: Navigator) -> Bool {
+    lhs === rhs
+  }
+}
+
 extension EnvironmentValues {
   /// The navigator for the nearest ``ManagedNavigationStack`` or
   /// ``ManagedPresentation``.
@@ -592,7 +598,7 @@ extension EnvironmentValues {
 /// navigators.nearestModal      // The nearest ManagedPresentation
 /// navigators.outermost(.modal) // The root ManagedPresentation
 /// ```
-public struct NavigatorsContainer {
+public struct NavigatorsContainer: Equatable {
   /// All ancestor navigators, ordered from the outermost to the nearest one.
   public internal(set) var navigators = [Navigator]()
 
